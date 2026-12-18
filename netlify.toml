@@ -1,0 +1,23 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/paypal/status"
+  to = "/.netlify/functions/paypal-status"
+  status = 200
+
+[[redirects]]
+  from = "/api/suscripcion/:id"
+  to = "/.netlify/functions/paypal-subscription?id=:id"
+  status = 200
+
+[[redirects]]
+  from = "/api/suscripcion/:id/cancelar"
+  to = "/.netlify/functions/paypal-subscription?id=:id"
+  status = 200
+
+[[redirects]]
+  from = "/api/paypal/webhook"
+  to = "/.netlify/functions/paypal-webhook"
+  status = 200

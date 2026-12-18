@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RecoveryDesk · Recuperación de pagos</title>
+<meta name="claude:search" content="RecoveryDesk es un panel SaaS para recuperar pagos fallidos: dashboard, gestión de clientes, recordatorios, automatizaciones, informes CSV y planes de suscripción. Incluye datos de demostración claramente identificados.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0a0e1f;--panel:#121833;--line:#1f2a52;--text:#e8ecff;--muted:#8b95c2;--v:#8b5cf6;--b:#3b82f6;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1000px 500px at 0% -10%,#4c1d9533,transparent),radial-gradient(900px 500px at 110% 0,#1e3a8a44,transparent),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5}
+a{color:#c4b5fd}
+.layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{background:#0d1330cc;border-right:1px solid var(--line);padding:20px;position:sticky;top:0;height:100vh;display:none}
+.logo{font-weight:800;font-size:20px;background:linear-gradient(90deg,#c4b5fd,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:24px;cursor:pointer}
+main{padding:28px;max-width:1280px;width:100%;margin:0 auto;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(180deg,#171f42,#121833);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 10px 30px #0006}
+.grid{display:grid;gap:16px}
+.k4{grid-template-columns:repeat(4,1fr)}.k3{grid-template-columns:repeat(3,1fr)}.k2{grid-template-columns:1fr 1fr}
+.kpi .v{font-size:28px;font-weight:700;margin-top:6px}
+.muted{color:var(--muted);font-size:14px}
+.demo{font-size:12px;color:var(--warn);border:1px dashed #f59e0b66;border-radius:999px;padding:2px 10px;display:inline-block}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--muted);font-weight:500}
+.badge{padding:3px 10px;border-radius:999px;font-size:12px;white-space:nowrap}
+.b-ok{background:#14532d;color:#86efac}.b-warn{background:#78350f;color:#fcd34d}.b-bad{background:#7f1d1d;color:#fca5a5}.b-info{background:#1e3a8a;color:#93c5fd}
+button{background:linear-gradient(135deg,var(--v),var(--b));color:#fff;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font:600 14px inherit;font-family:inherit;transition:transform .15s,opacity .15s}
+button:hover{transform:translateY(-1px)}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+button.sm{padding:6px 10px;font-size:13px}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+input,select,textarea{background:#0a0f26;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font:inherit;width:100%}
+label{font-size:13px;color:var(--muted);display:grid;gap:6px}
+.err{color:var(--bad);font-size:12px;min-height:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:16px}
+.row input,.row select{width:auto}
+.nav button{display:block;width:100%;text-align:left;background:none;color:var(--muted);margin:2px 0;padding:10px 12px;font-weight:500}
+.nav button:hover{background:#1e1b4b66;color:#fff;transform:none}
+.nav button.on{background:#1e1b4b;color:#fff}
+.hero{text-align:center;padding:50px 10px 30px}
+.hero h1{font-size:44px;line-height:1.1;margin:14px 0}
+.hero p{color:var(--muted);max-width:620px;margin:0 auto 24px;font-size:17px}
+.sec{margin:56px 0}
+.sec h2{font-size:26px;text-align:center;margin-bottom:22px}
+.plan{display:flex;flex-direction:column;gap:10px}
+.plan .price{font-size:34px;font-weight:800}
+.plan.pop{border-color:var(--v);box-shadow:0 0 0 1px var(--v),0 20px 40px #4c1d9555}
+.chart{position:relative;height:300px}
+.toast{position:fixed;bottom:20px;right:20px;max-width:360px;background:var(--panel);border:1px solid var(--v);padding:12px 16px;border-radius:12px;box-shadow:0 10px 30px #0008;animation:fade .3s;z-index:9}
+footer{border-top:1px solid var(--line);margin-top:60px;padding:30px 0;color:var(--muted);font-size:14px}
+details{border-bottom:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:600}
+.lista{display:grid;gap:10px}
+.item{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
+.switch{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.switch input{width:auto;transform:scale(1.2)}
+.banner{border:1px solid #f59e0b66;background:#78350f33;padding:12px 16px;border-radius:12px;font-size:14px;margin-bottom:16px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{position:static;height:auto}.k4,.k3,.k2{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.k4,.k3,.k2{grid-template-columns:1fr}.hero h1{font-size:32px}main{padding:18px}.row{flex-direction:column;align-items:stretch}.row input,.row select{width:100%}}
+</style>
+<script src="https://www.paypal.com/sdk/js?client-id=BAApcoK0SALG_RvVK767CCDVjSqWTazVHTK-wvvxjHUBMwkDOaj6PqkeuIElw-8Om8ZFifG5e7RBM8Cxr4&vault=true&intent=subscription" data-sdk-integration-source="button-factory"></script>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="logo" onclick="go('dashboard')">RecoveryDesk</div>
+    <nav class="nav" id="nav"></nav>
+    <div class="muted" style="margin-top:24px;font-size:12px">Datos de demostración hasta conectar el backend.</div>
+  </aside>
+  <main id="app"></main>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
+const TODAY = new Date(2026,11,12);
+const dateOf = dias => { const d = new Date(TODAY); d.setDate(d.getDate()-dias); return d; };
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const hace = d => d===null ? 'Sin pagos' : d===0 ? 'Hoy' : `Hace ${d} días`;
+
+const S = {
+  view:'landing', period:'30', from:'', to:'', q:'',
+  nuevosClientes:[],
+  payments:[
+    {id:'PAY-1042',cliente:'Lucía Torres',email:'lucia@ejemplo.com',monto:49,dias:0,error:'Fondos insuficientes',estado:'pendiente'},
+    {id:'PAY-1041',cliente:'Carlos Mendoza',email:'carlos@ejemplo.com',monto:19,dias:1,error:'Tarjeta expirada',estado:'recuperado'},
+    {id:'PAY-1038',cliente:'Ana Ruiz',email:'ana@ejemplo.com',monto:39,dias:2,error:'Rechazo del banco',estado:'vencido'},
+    {id:'PAY-1036',cliente:'Diego Paredes',email:'diego@ejemplo.com',monto:9,dias:3,error:'Autenticación 3DS',estado:'recuperado'},
+    {id:'PAY-1030',cliente:'Sofía Vargas',email:'sofia@ejemplo.com',monto:19,dias:5,error:'Fondos insuficientes',estado:'pendiente'},
+    {id:'PAY-1027',cliente:'Mateo Quispe',email:'mateo@ejemplo.com',monto:39,dias:6,error:'Tarjeta expirada',estado:'recuperado'},
+    {id:'PAY-1022',cliente:'Valeria Rojas',email:'valeria@ejemplo.com',monto:9,dias:9,error:'Rechazo del banco',estado:'recuperado'},
+    {id:'PAY-1019',cliente:'Javier Salas',email:'javier@ejemplo.com',monto:19,dias:14,error:'Fondos insuficientes',estado:'vencido'},
+    {id:'PAY-1011',cliente:'Camila Ortiz',email:'camila@ejemplo.com',monto:39,dias:21,error:'Autenticación 3DS',estado:'recuperado'},
+    {id:'PAY-1004',cliente:'Andrés Flores',email:'andres@ejemplo.com',monto:9,dias:27,error:'Tarjeta expirada',estado:'pendiente'}
+  ],
+  log:[
+    'Actividad de demostración: recordatorio registrado para Ana Ruiz',
+    'Actividad de demostración: cobro registrado para Carlos Mendoza',
+    'Actividad de demostración: pago vencido detectado en PAY-1019'
+  ],
+  auto:{recordatorio3:true, recordatorio7:true, notifRecuperado:true, alertaVencido:true},
+  plantilla:'Hola {nombre}, tienes un pago pendiente de {monto}. Puedes regularizarlo aquí: {enlace}',
+  empresa:{nombre:'Mi Empresa', email:'', moneda:'USD', zona:'America/Lima'},
+  paypal:{planStarter:'', planPro:'', planBusiness:'', retornoOk:'', retornoCancel:''},
+  charts:[]
+};
+
+const NAV = [['dashboard','Dashboard'],['pagos','Pagos'],['clientes','Clientes'],['recuperacion','Recuperación'],['automatizaciones','Automatizaciones'],['informes','Informes'],['precios','Planes'],['config','Configuración']];
+
+function go(v){ S.view = v; render(); window.scrollTo(0,0); }
+function toast(msg){
+  const t = document.createElement('div'); t.className='toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(), 4200);
+}
+
+function filtered(){
+  return S.payments.filter(p=>{
+    if(S.period==='hoy') return p.dias===0;
+    if(S.period==='7') return p.dias<=6;
+    if(S.period==='30') return p.dias<=29;
+    const f = ymd(dateOf(p.dias));
+    return (!S.from || f>=S.from) && (!S.to || f<=S.to);
+  });
+}
+function clientes(){
+  const map = {};
+  const get = (email,nombre) => map[email] || (map[email] = {nombre,email,deuda:0,pagos:0,ultimo:null,vencido:false});
+  S.payments.forEach(p=>{
+    const c = get(p.email,p.cliente); c.pagos++;
+    if(p.estado==='recuperado'){ if(c.ultimo===null || p.dias<c.ultimo) c.ultimo=p.dias; }
+    else { c.deuda += p.monto; if(p.estado==='vencido') c.vencido=true; }
+  });
+  S.nuevosClientes.forEach(c=>get(c.email,c.nombre));
+  return Object.values(map).map(c=>({...c, estado: c.deuda>0 ? (c.vencido?'Vencido':'Pendiente') : 'Al día'}));
+}
+const badgeEstado = e => e==='recuperado'||e==='Al día' ? '<span class="badge b-ok">'+(e==='recuperado'?'Recuperado':e)+'</span>'
+  : e==='vencido'||e==='Vencido' ? '<span class="badge b-bad">'+e.charAt(0).toUpperCase()+e.slice(1)+'</span>'
+  : '<span class="badge b-warn">'+(e==='pendiente'?'Pendiente':e)+'</span>';
+const sum = arr => arr.reduce((a,p)=>a+p.monto,0);
+
+function kpis(list){
+  const rec = list.filter(p=>p.estado==='recuperado');
+  const pend = list.filter(p=>p.estado!=='recuperado');
+  return {
+    recuperado: sum(rec),
+    fallidos: list.length,
+    pendiente: sum(pend),
+    tasa: list.length ? Math.round(rec.length/list.length*100) : 0,
+    clientesPend: new Set(pend.map(p=>p.email)).size
+  };
+}
+
+function periodoControles(){
+  return `<div class="row">
+    <div class="muted">Periodo</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      ${[['hoy','Hoy'],['7','Últimos 7 días'],['30','Últimos 30 días'],['custom','Personalizado']].map(([k,l])=>`<button class="${S.period===k?'':'ghost'} sm" onclick="setPeriod('${k}')">${l}</button>`).join('')}
+      ${S.period==='custom' ? `<input type="date" value="${S.from}" onchange="S.from=this.value;render()" style="width:auto"> <input type="date" value="${S.to}" onchange="S.to=this.value;render()" style="width:auto">` : ''}
+    </div></div>`;
+}
+function setPeriod(p){ S.period=p; render(); }
+
+function viewLanding(){
+  return `
+  <section class="hero">
+    <span class="demo">Interfaz de demostración</span>
+    <h1>Recupera los pagos que tu negocio ya ganó.</h1>
+    <p>RecoveryDesk detecta pagos fallidos, organiza a tus clientes y automatiza recordatorios para reducir pérdidas por cobros no completados.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button onclick="go('dashboard')">Comenzar gratis</button>
+      <button class="ghost" onclick="go('dashboard')">Ver demostración</button>
+    </div>
+  </section>
+
+  <section class="sec"><h2>Características</h2>
+    <div class="grid k3">
+      ${[
+        ['Panel en tiempo real','Ingresos recuperados, pagos fallidos y tasa de recuperación en un solo lugar.'],
+        ['Clasificación de errores','Identifica si el fallo es por fondos, tarjeta expirada, banco o autenticación.'],
+        ['Recordatorios automáticos','Seguimientos programados y plantillas personalizables.'],
+        ['Gestión de clientes','Historial de pagos, deudas pendientes y estado de cuenta.'],
+        ['Informes y CSV','Exporta pagos recuperados y fallidos para tu contabilidad.'],
+        ['Cobros con PayPal','Suscripciones mediante PayPal Subscriptions API, verificadas por webhook.']
+      ].map(([t,d])=>`<div class="card"><h2>${t}</h2><p class="muted">${d}</p></div>`).join('')}
+    </div></section>
+
+  <section class="sec"><h2>Cómo funciona</h2>
+    <div class="grid k3">
+      ${[['1','Registra el pago fallido','Ingresa el pago o conecta tu pasarela cuando tengas credenciales.'],['2','Envía el recordatorio','La plataforma genera el enlace y el mensaje según tu plantilla.'],['3','Registra la recuperación','Cuando el cliente paga, el estado se actualiza y queda en tu historial.']]
+        .map(([n,t,d])=>`<div class="card"><div class="muted">Paso ${n}</div><h2>${t}</h2><p class="muted">${d}</p></div>`).join('')}
+    </div></section>
+
+  <section class="sec"><h2>Beneficio económico</h2>
+    <div class="grid k2">
+      <div class="card"><h2>Ejemplo hipotético</h2>
+        <p class="muted">20 clientes Starter ($9), 15 Pro ($19) y 5 Business ($39).</p>
+        <div class="v" style="font-size:34px;font-weight:800">$660 / mes</div>
+        <p class="muted">Ingreso bruto hipotético de suscripciones, antes de comisiones de PayPal e impuestos. No es una promesa de resultados.</p></div>
+      <div class="card"><h2>Recuperación</h2><p class="muted">Cada pago recuperado es ingreso que de otra forma se perdería. Las cifras reales dependen de tu negocio y de tu tasa de recuperación.</p></div>
+    </div></section>
+
+  <section class="sec"><h2>Planes</h2>
+    <div class="grid k3">${planesHTML()}</div></section>
+
+  <section class="sec"><h2>Testimonios <span class="demo">de demostración, no son clientes reales</span></h2>
+    <div class="grid k3">
+      ${[['Tienda online (ejemplo)','"Ejemplo ilustrativo: recuperamos pagos que antes dábamos por perdidos."'],['Agencia SaaS (ejemplo)','"Ejemplo ilustrativo: los recordatorios automáticos ahorran tiempo al equipo."'],['Consultora (ejemplo)','"Ejemplo ilustrativo: el panel facilita ver qué clientes tienen deuda."']]
+        .map(([a,q])=>`<div class="card"><p>${q}</p><div class="muted">${a}</div></div>`).join('')}
+    </div></section>
+
+  <section class="sec"><h2>Preguntas frecuentes</h2>
+    <div class="card">
+      <details><summary>¿Los datos que veo son reales?</summary><p class="muted">No. Son datos de demostración hasta conectar la base de datos y tus pasarelas de pago.</p></details>
+      <details><summary>¿Cómo se activa un plan de pago?</summary><p class="muted">Solo cuando el servidor verifica el pago de PayPal mediante webhook. Esta página nunca marca un plan como activo por sí sola.</p></details>
+      <details><summary>¿Puedo cancelar en cualquier momento?</summary><p class="muted">Sí. La cancelación se gestiona desde Configuración cuando la suscripción esté conectada a PayPal.</p></details>
+    </div></section>
+
+  <footer>© 2026 RecoveryDesk · <a onclick="go('precios')">Planes</a> · <a onclick="go('config')">Configuración</a> · Privacidad y términos: pendientes de redactar antes del lanzamiento.</footer>`;
+}
+
+function planesHTML(){
+  const planes = [
+    ['Starter',9,['Dashboard','Gestión de clientes','Historial de pagos','Estadísticas básicas'],false],
+    ['Pro',19,['Todo lo de Starter','Automatizaciones','Recordatorios','Informes avanzados','Herramientas de recuperación'],true],
+    ['Business',39,['Todo lo de Pro','Mayor capacidad de clientes','Automatizaciones avanzadas','Informes completos','Configuración personalizada'],false]
+  ];
+  return planes.map(([n,p,f,pop])=>`
+    <div class="card plan ${pop?'pop':''}">
+      <div class="muted">${n}</div>
+      <div class="price">$${p}<span class="muted" style="font-size:14px"> / mes</span></div>
+      <ul class="muted" style="padding-left:18px;margin:0;flex:1">${f.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <div id="paypal-${n.toLowerCase()}" class="paypal-plan-button"></div>
+      <p class="muted" style="font-size:12px;margin:0">Suscripción mensual mediante PayPal.</p>
+    </div>`).join('');
+}
+
+function viewDashboard(){
+  const list = filtered(); const k = kpis(list);
+  const recientes = [...S.payments].sort((a,b)=>a.dias-b.dias).slice(0,5);
+  return `
+  <div class="row"><div><h1>Dashboard</h1><span class="demo">Datos de demostración</span></div></div>
+  ${periodoControles()}
+  <div class="grid k4">
+    <div class="card kpi"><div class="muted">Total recuperado</div><div class="v">${money(k.recuperado)}</div></div>
+    <div class="card kpi"><div class="muted">Pagos fallidos</div><div class="v">${k.fallidos}</div></div>
+    <div class="card kpi"><div class="muted">Pendiente de recuperar</div><div class="v">${money(k.pendiente)}</div></div>
+    <div class="card kpi"><div class="muted">Tasa de recuperación</div><div class="v">${k.tasa}%</div></div>
+  </div>
+  <div class="grid k2" style="margin-top:16px">
+    <div class="card"><h2>Rendimiento por día</h2><div class="chart"><canvas id="c1"></canvas></div></div>
+    <div class="card"><h2>Actividad reciente</h2><div class="lista">
+      ${S.log.slice(-5).reverse().map(l=>`<div class="item"><span>${esc(l)}</span></div>`).join('')}
+    </div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Últimas operaciones</h2>
+    <table><tr><th>ID</th><th>Cliente</th><th>Monto</th><th>Fecha</th><th>Estado</th></tr>
+    ${recientes.map(p=>`<tr><td>${p.id}</td><td>${esc(p.cliente)}</td><td>${money(p.monto)}</td><td>${ymd(dateOf(p.dias))}</td><td>${badgeEstado(p.estado)}</td></tr>`).join('')}
+    </table></div>`;
+}
+
+function viewPagos(){
+  const q = S.q.toLowerCase();
+  const list = filtered().filter(p=>!q || [p.cliente,p.email,p.id].some(x=>x.toLowerCase().includes(q)));
+  return `
+  <div class="row"><div><h1>Pagos</h1><span class="demo">Demostración</span></div>
+    <input id="q" placeholder="Buscar por nombre, correo o ID" value="${esc(S.q)}" oninput="S.q=this.value;renderKeep()" style="width:300px"></div>
+  ${periodoControles()}
+  <div class="card" style="overflow-x:auto"><table>
+    <tr><th>ID</th><th>Cliente</th><th>Correo</th><th>Monto</th><th>Fecha</th><th>Error</th><th>Estado</th></tr>
+    ${list.length ? list.map(p=>`<tr><td>${p.id}</td><td>${esc(p.cliente)}</td><td>${esc(p.email)}</td><td>${money(p.monto)}</td><td>${ymd(dateOf(p.dias))}</td><td>${p.error}</td><td>${badgeEstado(p.estado)}</td></tr>`).join('') : '<tr><td colspan="7" class="muted">No hay pagos para este filtro.</td></tr>'}
+  </table></div>`;
+}
+function renderKeep(){
+  const pos = document.activeElement && document.activeElement.id==='q' ? document.activeElement.selectionStart : null;
+  render();
+  const q = $('#q'); if(q && pos!==null){ q.focus(); q.setSelectionRange(pos,pos); }
+}
+
+function viewClientes(){
+  return `
+  <div class="row"><div><h1>Clientes</h1><span class="demo">Demostración</span></div></div>
+  <div class="grid k2">
+    <div class="card"><h2>Registrar cliente</h2>
+      <form onsubmit="addCliente(event)" class="lista" style="gap:12px">
+        <label>Nombre y apellido<input id="cn" placeholder="Ej. Lucía Torres"></label><div class="err" id="cn-e"></div>
+        <label>Correo electrónico<input id="ce" type="email" placeholder="correo@ejemplo.com"></label><div class="err" id="ce-e"></div>
+        <button type="submit">Guardar cliente</button>
+      </form></div>
+    <div class="card"><h2>Resumen</h2>
+      <div class="item"><span>Clientes</span><b>${clientes().length}</b></div>
+      <div class="item"><span>Con deuda</span><b>${clientes().filter(c=>c.deuda>0).length}</b></div>
+      <div class="item"><span>Deuda total</span><b>${money(clientes().reduce((a,c)=>a+c.deuda,0))}</b></div></div>
+  </div>
+  <div class="card" style="margin-top:16px;overflow-x:auto"><table>
+    <tr><th>Cliente</th><th>Correo</th><th>Pagos</th><th>Deuda</th><th>Último pago</th><th>Estado</th></tr>
+    ${clientes().map(c=>`<tr><td>${esc(c.nombre)}</td><td>${esc(c.email)}</td><td>${c.pagos}</td><td>${money(c.deuda)}</td><td>${hace(c.ultimo)}</td><td>${badgeEstado(c.estado)}</td></tr>`).join('')}
+  </table></div>`;
+}
+function addCliente(e){
+  e.preventDefault();
+  const nombre = $('#cn').value.trim(), email = $('#ce').value.trim();
+  let ok = true;
+  $('#cn-e').textContent = nombre.split(/\s+/).length < 2 ? 'Escribe nombre y apellido.' : ''; if($('#cn-e').textContent) ok=false;
+  $('#ce-e').textContent = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : 'Correo no válido.'; if($('#ce-e').textContent) ok=false;
+  if(ok && clientes().some(c=>c.email.toLowerCase()===email.toLowerCase())){ $('#ce-e').textContent='Ya existe un cliente con este correo.'; ok=false; }
+  if(!ok) return;
+  S.nuevosClientes.push({nombre,email});
+  S.log.push(`Cliente registrado: ${nombre}`);
+  toast('Cliente guardado en esta sesión de demostración.');
+  render();
+}
+
+function viewRecuperacion(){
+  const pend = S.payments.filter(p=>p.estado!=='recuperado').sort((a,b)=>b.monto-a.monto);
+  const cls = ['Al día','Pendiente','Vencido'].map(e=>[e, clientes().filter(c=>c.estado===e).length]);
+  return `
+  <div class="row"><div><h1>Recuperación</h1><span class="demo">Demostración</span></div></div>
+  <div class="grid k3" style="margin-bottom:16px">${cls.map(([e,n])=>`<div class="card kpi"><div class="muted">${e}</div><div class="v">${n}</div></div>`).join('')}</div>
+  <div class="card" style="overflow-x:auto"><h2>Pagos pendientes</h2><table>
+    <tr><th>Cliente</th><th>Monto</th><th>Error</th><th>Estado</th><th>Acciones</th></tr>
+    ${pend.map(p=>`<tr><td>${esc(p.cliente)}<div class="muted">${esc(p.email)}</div></td><td>${money(p.monto)}</td><td>${p.error}</td><td>${badgeEstado(p.estado)}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="ghost sm" onclick="recordatorio('${p.id}')">Registrar recordatorio</button>
+        <button class="ghost sm" onclick="enlace('${p.id}')">Enlace de pago</button>
+        <button class="sm" onclick="cobrado('${p.id}')">Marcar cobrado</button>
+      </td></tr>`).join('') || '<tr><td colspan="5" class="muted">No hay pagos pendientes.</td></tr>'}
+  </table></div>
+  <p class="muted" style="font-size:13px">El envío real de correos y la creación de enlaces de pago de PayPal requieren el backend y las credenciales configuradas.</p>`;
+}
+function recordatorio(id){ const p=S.payments.find(x=>x.id===id); S.log.push(`Recordatorio registrado para ${p.cliente} (${id})`); toast('Recordatorio registrado. El envío real requiere el backend y el servicio de correo.'); render(); }
+function enlace(id){ toast(`Enlace de pago para ${id}: pendiente de backend y credenciales de PayPal.`); }
+function cobrado(id){
+  const p=S.payments.find(x=>x.id===id); p.estado='recuperado'; p.dias=0;
+  S.log.push(`Cobro registrado manualmente: ${p.cliente} (${id})`);
+  toast(`Pago ${id} marcado como cobrado.`); render();
+}
+
+function viewAutomatizaciones(){
+  const a = S.auto;
+  const sw = (k,t,d) => `<div class="switch"><div><b>${t}</b><div class="muted" style="font-size:13px">${d}</div></div><input type="checkbox" ${a[k]?'checked':''} onchange="S.auto.${k}=this.checked;toast('Regla actualizada en esta sesión.')"></div>`;
+  return `
+  <div class="row"><div><h1>Automatizaciones</h1><span class="demo">Requiere backend para ejecutarse</span></div></div>
+  <div class="banner">Las reglas se guardan en esta sesión. Su ejecución real necesita el backend, una cola de tareas y un servicio de correo.</div>
+  <div class="grid k2">
+    <div class="card"><h2>Reglas</h2>
+      ${sw('recordatorio3','Recordatorio a los 3 días','Envía un recordatorio cuando un pago lleva 3 días pendiente.')}
+      ${sw('recordatorio7','Seguimiento a los 7 días','Segundo recordatorio con enlace de pago.')}
+      ${sw('notifRecuperado','Notificar pagos recuperados','Avisa al equipo cuando un cliente paga.')}
+      ${sw('alertaVencido','Alerta de pagos vencidos','Notifica cuando un pago supera el plazo.')}
+    </div>
+    <div class="card"><h2>Plantilla de mensaje</h2>
+      <label>Texto (usa {nombre}, {monto} y {enlace})<textarea id="pl" rows="6">${esc(S.plantilla)}</textarea></label>
+      <div style="margin-top:12px"><button onclick="guardarPlantilla()">Guardar plantilla</button></div>
+    </div>
+  </div>`;
+}
+function guardarPlantilla(){
+  const v = $('#pl').value.trim();
+  if(v.length < 10){ toast('La plantilla es demasiado corta.'); return; }
+  S.plantilla = v; S.log.push('Plantilla de mensaje actualizada'); toast('Plantilla guardada en esta sesión.');
+}
+
+function viewInformes(){
+  const list = filtered(); const k = kpis(list);
+  const errores = {}; list.forEach(p=>{ errores[p.error]=(errores[p.error]||0)+1; });
+  const csv = ['ID,Cliente,Correo,Monto,Fecha,Error,Estado', ...list.map(p=>[p.id,p.cliente,p.email,p.monto,ymd(dateOf(p.dias)),p.error,p.estado].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','))].join('\n');
+  return `
+  <div class="row"><div><h1>Informes</h1><span class="demo">Demostración</span></div></div>
+  ${periodoControles()}
+  <div class="grid k3">
+    <div class="card kpi"><div class="muted">Recuperado</div><div class="v">${money(k.recuperado)}</div></div>
+    <div class="card kpi"><div class="muted">Fallidos</div><div class="v">${k.fallidos}</div></div>
+    <div class="card kpi"><div class="muted">Porcentaje de recuperación</div><div class="v">${k.tasa}%</div></div>
+  </div>
+  <div class="grid k2" style="margin-top:16px">
+    <div class="card"><h2>Errores de pago</h2><div class="chart"><canvas id="c2"></canvas></div></div>
+    <div class="card"><h2>Exportar CSV</h2>
+      <p class="muted" style="font-size:14px">Copia el contenido para guardarlo como .csv. La descarga directa se habilita con el backend.</p>
+      <textarea id="csv" rows="10" readonly style="font-family:monospace;font-size:12px">${esc(csv)}</textarea>
+      <div style="margin-top:10px"><button class="ghost" onclick="$('#csv').select();toast('Texto seleccionado. Cópialo con Ctrl+C o Cmd+C.')">Seleccionar texto</button></div>
+    </div>
+  </div>`;
+}
+
+function viewPrecios(){
+  return `
+  <div class="row"><div><h1>Planes</h1><span class="demo">Suscripciones PayPal</span></div></div>
+  <div class="banner">Los botones inician suscripciones PayPal. El servidor consulta el estado y verifica las notificaciones firmadas de PayPal. Esta versión es una integración inicial: todavía faltan inicio de sesión, aislamiento de datos por empresa y controles de producción. No uses datos reales ni vendas el servicio hasta completar esas protecciones.</div>
+  <div class="grid k3">${planesHTML()}</div>
+  <div class="card" style="margin-top:16px;overflow-x:auto"><h2>Comparación</h2><table>
+    <tr><th>Función</th><th>Starter</th><th>Pro</th><th>Business</th></tr>
+    ${[['Dashboard y clientes','✓','✓','✓'],['Historial de pagos','✓','✓','✓'],['Automatizaciones','—','✓','✓'],['Informes avanzados','—','✓','✓'],['Capacidad de clientes','Básica','Ampliada','Máxima'],['Configuración personalizada','—','—','✓']]
+      .map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}
+  </table></div>`;
+}
+const PAYPAL_PLAN_IDS = {
+  starter: 'P-0U626578FP4540105NMSCFKI',
+  pro: 'P-66W789967N444123LNMSCLRY',
+  business: 'P-3L5891213B726012ANMSCOAI'
+};
+function initPaypalPlanButtons(){
+  if(!window.paypal || typeof window.paypal.Buttons !== 'function'){
+    document.querySelectorAll('.paypal-plan-button').forEach(el=>{el.textContent='PayPal no está disponible. Recarga la página.';});
+    return;
+  }
+  Object.entries(PAYPAL_PLAN_IDS).forEach(([key, planId])=>{
+    const container = document.getElementById(`paypal-${key}`);
+    if(!container || container.dataset.rendered === 'true') return;
+    container.dataset.rendered = 'true';
+    window.paypal.Buttons({
+      style:{shape:'rect',color:'blue',layout:'vertical',label:'subscribe'},
+      createSubscription:(data, actions)=>actions.subscription.create({plan_id:planId}),
+      onApprove:(data)=>{
+        // Guardar el ID solo para consultar el estado; nunca activar el plan desde el navegador.
+        localStorage.setItem('rd_sub', data.subscriptionID);
+        toast('Solicitud enviada. RecoveryDesk esperará la confirmación segura del webhook de PayPal.');
+        if(S.view==='config') loadPaypalStatus();
+      },
+      onError:(err)=>{
+        console.error('PayPal subscription error:',err);
+        toast('No se pudo iniciar el pago con PayPal. Verifica que el plan y la aplicación estén en el mismo entorno (Sandbox o Live).');
+      }
+    }).render(`#paypal-${key}`).catch(err=>{
+      console.error('PayPal button render error:',err);
+      container.textContent='No se pudo cargar PayPal. Inténtalo más tarde.';
+    });
+  });
+}
+
+function viewConfig(){
+  const e=S.empresa, p=S.paypal;
+  return `
+  <div class="row"><div><h1>Configuración</h1><span class="demo">Demostración</span></div></div>
+  <div class="grid k2">
+    <div class="card"><h2>Empresa</h2>
+      <form onsubmit="guardarEmpresa(event)" class="lista" style="gap:12px">
+        <label>Nombre comercial<input id="en" value="${esc(e.nombre)}"></label><div class="err" id="en-e"></div>
+        <label>Correo<input id="ee" type="email" value="${esc(e.email)}" placeholder="contacto@tuempresa.com"></label><div class="err" id="ee-e"></div>
+        <label>Moneda<select id="em"><option ${e.moneda==='USD'?'selected':''}>USD</option><option ${e.moneda==='PEN'?'selected':''}>PEN</option><option ${e.moneda==='EUR'?'selected':''}>EUR</option></select></label>
+        <label>Zona horaria<select id="ez"><option ${e.zona==='America/Lima'?'selected':''}>America/Lima</option><option ${e.zona==='Europe/Madrid'?'selected':''}>Europe/Madrid</option><option ${e.zona==='America/Mexico_City'?'selected':''}>America/Mexico_City</option></select></label>
+        <button type="submit">Guardar</button>
+      </form></div>
+    <div class="card"><h2>Seguridad de la cuenta</h2>
+      <div class="item"><span>Inicio de sesión</span><span class="badge b-warn">Pendiente de backend</span></div>
+      <div class="item"><span>Recuperación de contraseña</span><span class="badge b-warn">Pendiente de backend</span></div>
+      <div class="item"><span>Aislamiento de datos por usuario</span><span class="badge b-warn">Pendiente de backend</span></div>
+      <p class="muted" style="font-size:13px">La autenticación y el aislamiento de datos por empresa todavía no están implementados. No introduzcas datos reales de clientes hasta completar esas protecciones.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px" id="paypal-card"><h2>PayPal</h2><p class="muted">Cargando estado…</p></div>`;
+}
+function guardarEmpresa(ev){
+  ev.preventDefault();
+  const n=$('#en').value.trim(), m=$('#ee').value.trim();
+  $('#en-e').textContent = n.length<2 ? 'Escribe el nombre comercial.' : '';
+  $('#ee-e').textContent = m && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m) ? 'Correo no válido.' : '';
+  if($('#en-e').textContent || $('#ee-e').textContent) return;
+  S.empresa = {nombre:n,email:m,moneda:$('#em').value,zona:$('#ez').value};
+  toast('Datos de empresa guardados en esta sesión.'); render();
+}
+
+const ESTADOS = {ACTIVE:'Activa',APPROVAL_PENDING:'Pendiente de aprobación en PayPal',APPROVED:'Aprobada, esperando activación',SUSPENDED:'Suspendida',PAST_DUE:'Pago pendiente',CANCELLED:'Cancelada',EXPIRED:'Expirada'};
+async function loadPaypalStatus(){
+  const card = $('#paypal-card'); if(!card) return;
+  let cfg = {configurado:false};
+  try{ cfg = await (await fetch('/api/paypal/status')).json(); }catch(e){}
+  const subId = localStorage.getItem('rd_sub');
+  let sub = null;
+  if(subId){ try{ const r = await fetch(`/api/suscripcion/${encodeURIComponent(subId)}`); if(r.ok) sub = await r.json(); }catch(e){} }
+  const conexion = cfg.configurado ? '<span class="badge b-ok">Conectada</span>' : '<span class="badge b-warn">No configurada en el servidor</span>';
+  const estado = sub ? `<span class="badge ${sub.estado==='ACTIVE'?'b-ok':'b-warn'}">${esc(ESTADOS[sub.estado]||sub.estado)}</span>` : '<span class="badge b-info">Plan gratuito</span>';
+  card.innerHTML = `<h2>PayPal</h2>
+    <div class="item"><span>Conexión con PayPal</span>${conexion}</div>
+    <div class="item"><span>Estado de tu suscripción</span>${estado}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <button class="ghost" onclick="loadPaypalStatus()">Actualizar estado</button>
+      <button class="ghost" ${sub && sub.estado==='ACTIVE' ? '' : 'disabled'} onclick="cancelarSuscripcion()">Cancelar suscripción</button>
+    </div>
+    <p class="muted" style="font-size:13px">Los planes se configuran en el servidor. Este panel muestra solo el estado que confirma PayPal mediante webhook.</p>`;
+}
+async function cancelarSuscripcion(){
+  const id = localStorage.getItem('rd_sub'); if(!id) return;
+  if(!confirm('¿Cancelar tu suscripción?')) return;
+  const r = await fetch(`/api/suscripcion/${encodeURIComponent(id)}/cancelar`, {method:'POST'});
+  toast(r.ok ? 'Cancelación solicitada a PayPal. Se confirmará en unos minutos.' : 'No se pudo cancelar. Intenta de nuevo.');
+  loadPaypalStatus();
+}
+
+const VIEWS = {landing:viewLanding, dashboard:viewDashboard, pagos:viewPagos, clientes:viewClientes, recuperacion:viewRecuperacion, automatizaciones:viewAutomatizaciones, informes:viewInformes, precios:viewPrecios, config:viewConfig};
+
+function render(){
+  S.charts.forEach(c=>c.destroy()); S.charts=[];
+  const nav = S.view!=='landing';
+  $('aside').style.display = nav ? 'block' : 'none';
+  $('#nav').innerHTML = NAV.map(([k,l])=>`<button class="${S.view===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
+  $('#app').innerHTML = VIEWS[S.view]();
+  if(S.view==='landing' || S.view==='precios') initPaypalPlanButtons();
+  $('#app').style.maxWidth = nav ? '' : 'none';
+  document.querySelector('.layout').style.gridTemplateColumns = nav ? '' : '1fr';
+  initCharts();
+  if(S.view==='config') loadPaypalStatus();
+}
+function initCharts(){
+  if(typeof Chart==='undefined') return;
+  const opts = {responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#c7d2fe'}}},scales:{x:{stacked:true,ticks:{color:'#8b95c2'},grid:{color:'#1f2a52'}},y:{stacked:true,ticks:{color:'#8b95c2'},grid:{color:'#1f2a52'}}}};
+  if(S.view==='dashboard' && $('#c1')){
+    const list = filtered();
+    const dias = [...new Set(list.map(p=>p.dias))].sort((a,b)=>b-a);
+    S.charts.push(new Chart($('#c1'),{type:'bar',data:{labels:dias.map(d=>dateOf(d).toLocaleDateString('es',{day:'2-digit',month:'short'})),datasets:[
+      {label:'Recuperado',data:dias.map(d=>sum(list.filter(p=>p.dias===d&&p.estado==='recuperado'))),backgroundColor:'#8b5cf6'},
+      {label:'Pendiente',data:dias.map(d=>sum(list.filter(p=>p.dias===d&&p.estado!=='recuperado'))),backgroundColor:'#3b82f6'}]},options:opts}));
+  }
+  if(S.view==='informes' && $('#c2')){
+    const list = filtered(); const tipos=[...new Set(list.map(p=>p.error))];
+    S.charts.push(new Chart($('#c2'),{type:'bar',data:{labels:tipos,datasets:[
+      {label:'Fallidos',data:tipos.map(t=>list.filter(p=>p.error===t).length),backgroundColor:'#8b5cf6'}]},options:{...opts,scales:{x:{ticks:{color:'#8b95c2'}},y:{ticks:{color:'#8b95c2',precision:0}}}}}));
+  }
+}
+const retorno = new URLSearchParams(location.search);
+if(retorno.get('subscription_id')) localStorage.setItem('rd_sub', retorno.get('subscription_id'));
+if(retorno.get('pago')) S.view = 'config';
+render();
+if(retorno.get('pago')==='exito') toast('Pago recibido en PayPal. Tu plan se activará cuando el servidor confirme el pago.');
+if(retorno.get('pago')==='cancelado') toast('La suscripción se canceló antes de completarse.');
+</script>
+</body>
+</html>
